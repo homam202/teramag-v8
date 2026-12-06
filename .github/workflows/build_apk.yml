@@ -1,22 +1,40 @@
-name: terramag
-description: Offline magnetic gradiometer survey app (ESP32 + RM3100) with optional AI analysis.
-publish_to: "none"
-version: 3.0.0+4
+name: Build APK
 
-environment:
-  sdk: ">=3.3.0 <4.0.0"
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  audioplayers: ^6.1.0
-  file_picker: ^8.1.0
-  share_plus: ^10.1.0
-  sqflite: ^2.3.0
-  path_provider: ^2.1.0
-  path: ^1.9.0
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-flutter:
-  uses-material-design: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
